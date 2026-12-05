@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau Kanban</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main>
+        <h1>Tableau Kanban</h1>
+        
+        <form id="formulaire">
+            <label for="titre">Nouvelle carte</label>
+            <input type="text" id="titre" required>
+            <button type="submit">Ajouter</button>
+        </form>
+        <div id="tableau">
+            <section aria-labelledby="titre-afaire">
+                <h2 id="titre-afaire">À faire</h2>
+                <ul id="afaire"></ul>
+            </section>
+            <section aria-labelledby="titre-encours">
+                <h2 id="titre-encours">En cours</h2>
+                <ul id="encours"></ul>
+            </section>
+            <section aria-labelledby="titre-termine">
+                <h2 id="titre-termine">Terminé</h2>
+                <ul id="termine"></ul>
+            </section>
+        </div>
+    </main>
+    <script src="script.js"></script>
+</body>
+</html>
