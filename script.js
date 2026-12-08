@@ -2,8 +2,42 @@ const formulaire = document.querySelector("#formulaire");
 const annonce = document.querySelector("#annonce");
 const NOMS = ["À faire", "En cours", "Terminé"];
 const COLONNES = ["afaire", "encours", "termine"];
-const cartes = [];
-let prochainId = 1;
+const CLE = "kanban.cartes";
+
+function carteValide(c) {
+  return(
+    c !== null &&
+    typeof c === "object" &&
+    typeof c.id === "number" &&
+    typeof c.titre === "string" &&
+    COLONNES.includes(c.colonne)
+  );
+}
+
+function charger() {
+  try {
+    const brut = localStorage.getItem(CLE);
+    if (brut === null) {
+      return [];
+    }
+    const donnees = JSON.parse(brut);
+    return Array.isArray(donnees) ? donnees.filter(carteValide) : [];
+  } catch (erreur) {
+    console.error(erreur);
+    return [];
+  }
+}
+
+function sauvegarder() {
+  try {
+    localStorage.setItem(CLE, JSON.stringify(cartes));
+  } catch (erreur) {
+    console.error(erreur);
+  }
+}
+
+const cartes = charger();
+let prochainId = Math.max(0, ...cartes.map((c) => c.id)) + 1;
 
 function creerBouton(texte, etiquette, id, action) {
   const bouton = document.createElement("button");
@@ -51,6 +85,7 @@ function deplacer(id, decalage) {
     return;
   }
   carte.colonne = COLONNES[nouvelIndex];
+  sauvegarder();
   afficher();
   annonce.textContent = `« ${carte.titre} » déplacée vers ${NOMS[nouvelIndex]}.`;
   document.querySelector(`[data-carte="${id}"]`).focus();
@@ -60,6 +95,7 @@ function supprimer(id) {
   const position = cartes.findIndex((c) => c.id === id);
   const carte = cartes[position];
   cartes.splice(position, 1);
+  sauvegarder();
   afficher();
   annonce.textContent = `« ${carte.titre} » supprimée.`;
   document.querySelector("#titre").focus();
@@ -73,6 +109,9 @@ formulaire.addEventListener("submit", (evement) => {
     }
     cartes.push({ id: prochainId, titre, colonne: "afaire"});
     prochainId += 1;
+    sauvegarder();
     formulaire.reset();
     afficher();
 });
+
+afficher();
