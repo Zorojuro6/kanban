@@ -52,10 +52,9 @@ kanban/
 - Impossible de changer l'ordre des cartes à l'intérieur d'une colonne : elles restent dans l'ordre de leur création
 - Une seule carte peut être modifiée à la fois : ouvrir la modification d'une autre carte ferme la première sans l'enregistrer
 - Un seul tableau, avec trois colonnes fixes
-- Le glisser-déposer au doigt dépend de l'appareil 
 - La validation des données enregistrées ne vérifie pas que les `id` sont uniques
 - Pas de tests automatiques : les vérifications ont été faites à la main
-- Testé dans Microsoft Edge et pas avec un lecteur d'écran
+- Testé dans Microsoft Edge , aussi dans Chrome, et pas avec un lecteur d'écran
 
 ## Améliorations possibles
 
