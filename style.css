@@ -23,3 +23,18 @@
 #tableau li span {
   flex: 1 1 100%;
 }
+
+#tableau form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  flex: 1 1 100%;
+}
+
+#tableau input[type="text"] {
+  flex: 1 1 8rem;
+  font-size: 1rem;
+  padding: 0.5rem;
+  border: 2px solid var(--accent);
+  border-radius: 0.5rem;
+}

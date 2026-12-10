@@ -38,6 +38,7 @@ function sauvegarder() {
 
 const cartes = charger();
 let prochainId = Math.max(0, ...cartes.map((c) => c.id)) + 1;
+let idEnEdition = null;
 
 function creerBouton(texte, etiquette, id, action) {
   const bouton = document.createElement("button");
@@ -48,6 +49,59 @@ function creerBouton(texte, etiquette, id, action) {
   return bouton;
 }
 
+function commencerEdition(id) {
+  idEnEdition = id;
+  afficher();
+  document.querySelector(`[data-edition="${id}"]`).focus();
+}
+
+function terminerEdition(id) {
+  idEnEdition = null;
+  afficher();
+  document.querySelector(`[data-carte="${id}"]`).focus();
+}
+
+function creerFormulaireEdition(carte) {
+  const form = document.createElement("form");
+
+  const champ = document.createElement("input");
+  champ.type = "text";
+  champ.value = carte.titre;
+  champ.required = true;
+  champ.dataset.edition = carte.id;
+  champ.setAttribute("aria-label", `Nouveau titre pour : ${carte.titre}`);
+
+  const valider = document.createElement("button");
+  valider.type = "submit";
+  valider.textContent = "Enregistrer";
+
+  const annuler = document.createElement("button");
+  annuler.type = "button";
+  annuler.textContent = "Annuler";
+  annuler.addEventListener("click", () => terminerEdition(carte.id));
+
+  form.addEventListener("submit", (evenement) => {
+    evenement.preventDefault();
+    const titre = champ.value.trim();
+    if (titre === "") {
+      return;
+    }
+    carte.titre = titre;
+    sauvegarder();
+    terminerEdition(carte.id);
+    annonce.textContent = `Carte renommée : ${titre}.`;
+  });
+
+  form.addEventListener("keydown", (evenement) => {
+    if (evenement.key === "Escape") {
+      terminerEdition(carte.id);
+    }
+  });
+
+  form.append(champ, valider, annuler);
+  return form;
+}
+
 function afficher() {
   COLONNES.forEach((colonne, indexColonne) => {
     const liste = document.querySelector(`#${colonne}`);
@@ -56,6 +110,12 @@ function afficher() {
       .filter((carte) => carte.colonne === colonne)
       .forEach((carte) => {
         const li = document.createElement("li");
+        if (carte.id === idEnEdition) {
+          li.append(creerFormulaireEdition(carte));
+          liste.append(li);
+          return;
+        }
+
         const titre = document.createElement("span");
         titre.textContent = carte.titre;
         li.append(titre);
@@ -70,6 +130,9 @@ function afficher() {
             creerBouton("→", `Déplacer vers ${NOMS[indexColonne + 1]} : ${carte.titre}`, carte.id, () => deplacer(carte.id, 1))
           );
         }
+        li.append(
+          creerBouton("Modifier", `Modifier : ${carte.titre}`, carte.id, () => commencerEdition(carte.id))
+        );
         li.append(
           creerBouton("Supprimer", `Supprimer : ${carte.titre}`, carte.id, () => supprimer(carte.id))
         );
@@ -101,8 +164,8 @@ function supprimer(id) {
   document.querySelector("#titre").focus();
 }
 
-formulaire.addEventListener("submit", (evement) => {
-    evement.preventDefault();
+formulaire.addEventListener("submit", (evenement) => {
+    evenement.preventDefault();
     const titre = document.querySelector("#titre").value.trim();
     if (titre === "") {
         return;
