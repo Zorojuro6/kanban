@@ -84,6 +84,7 @@ function creerFormulaireEdition(carte) {
     evenement.preventDefault();
     const titre = champ.value.trim();
     if (titre === "") {
+      annonce.textContent = "Le titre ne peut pas être vide";
       return;
     }
     carte.titre = titre;
@@ -116,6 +117,12 @@ function afficher() {
           return;
         }
 
+        li.draggable = true;
+        li.addEventListener("dragstart", (evenement) => {
+          evenement.dataTransfer.setData("text/plain", String(carte.id));
+          evenement.dataTransfer.effectAllowed = "move";
+        });
+
         const titre = document.createElement("span");
         titre.textContent = carte.titre;
         li.append(titre);
@@ -141,16 +148,46 @@ function afficher() {
   });
 }
 
+COLONNES.forEach((colonne) => {
+  const liste = document.querySelector(`#${colonne}`);
+
+  liste.addEventListener("dragover", (evenement) => {
+    evenement.preventDefault();
+    liste.classList.add("survol");
+  });
+
+  liste.addEventListener("dragleave", (evenement) => {
+    if (!liste.contains(evenement.relatedTarget)) {
+      liste.classList.remove("survol");
+    }
+  });
+
+  liste.addEventListener("drop", (evenement) => {
+    evenement.preventDefault();
+    liste.classList.remove("survol");
+    const id = Number(evenement.dataTransfer.getData("text/plain"));
+    deplacerVers(id, colonne);
+  });
+});
+
+function deplacerVers(id, nouvelleColonne) {
+  const carte = cartes.find((c) => c.id === id);
+  if (carte === undefined || carte.colonne === nouvelleColonne) {
+    return;
+  }
+  carte.colonne = nouvelleColonne;
+  sauvegarder();
+  afficher();
+  annonce.textContent = `La carte « ${carte.titre} » a été déplacée vers ${NOMS[COLONNES.indexOf(nouvelleColonne)]}.`;
+}
+
 function deplacer(id, decalage) {
   const carte = cartes.find((c) => c.id === id);
   const nouvelIndex = COLONNES.indexOf(carte.colonne) + decalage;
   if (nouvelIndex < 0 || nouvelIndex >= COLONNES.length) {
     return;
   }
-  carte.colonne = COLONNES[nouvelIndex];
-  sauvegarder();
-  afficher();
-  annonce.textContent = `« ${carte.titre} » déplacée vers ${NOMS[nouvelIndex]}.`;
+  deplacerVers(id, COLONNES[nouvelIndex]);
   document.querySelector(`[data-carte="${id}"]`).focus();
 }
 
@@ -168,13 +205,24 @@ formulaire.addEventListener("submit", (evenement) => {
     evenement.preventDefault();
     const titre = document.querySelector("#titre").value.trim();
     if (titre === "") {
-        return;
+      annonce.textContent = "Le titre ne peut pas être vide";
+      return;
     }
     cartes.push({ id: prochainId, titre, colonne: "afaire"});
     prochainId += 1;
     sauvegarder();
     formulaire.reset();
     afficher();
+});
+
+window.addEventListener("storage", (evenement) => {
+  if (evenement.key !== CLE) {
+    return;
+  }
+  cartes.splice(0, cartes.length, ...charger());
+  prochainId = Math.max(0, ...cartes.map((c) => c.id)) + 1;
+  idEnEdition = null;
+  afficher();
 });
 
 afficher();
