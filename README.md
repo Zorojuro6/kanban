@@ -2,7 +2,7 @@
 
 Un petit tableau Kanban à trois colonnes (À faire, En cours, Terminé) pour suivre des tâches. Les cartes se déplacent avec des boutons ou par glisser-déposer, et le tableau est gardé dans le navigateur. Écrit en HTML, CSS et JavaScript, sans bibliothèque ni serveur.
 
-Site en ligne : 
+Site en ligne : https://zorojuro6.github.io/kanban/
 
 ## Fonctionnalités
 
