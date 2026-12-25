@@ -1,3 +1,5 @@
+[Français](README.fr.md) | English
+
 # Kanban Board
 
 A simple Kanban board with three columns (To Do, In Progress, Done) for tracking tasks. Cards can be moved using buttons or drag and drop, and the board is saved in the browser. Built with HTML, CSS, and JavaScript, with no libraries or server required.
